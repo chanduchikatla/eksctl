@@ -75,3 +75,13 @@ resource "terraform_data" "cluster_destroy" {
     }
   }
 }
+
+# Why self.input instead of aws_instance... or var...
+
+# Terraform has a rule: destroy-time provisioners can only reference self, not other resources or variables. 
+# By the time it runs, those other resources may already be gone or their values unavailable.
+
+# So the code works around it:
+
+# input on terraform_data stores host and password in the resource's own state when it is created.
+# At destroy time, the provisioner reads them back with self.input.host and self.input.password.

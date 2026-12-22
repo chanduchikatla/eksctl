@@ -21,10 +21,32 @@ curl -sLO "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_$
 tar -xzf eksctl_$PLATFORM.tar.gz -C /tmp && rm eksctl_$PLATFORM.tar.gz
 sudo install -m 0755 /tmp/eksctl /usr/local/bin && rm /tmp/eksctl
 
+# sudo: runs the command with root privileges, needed because /usr/local/bin is a system directory.
+# install: a utility that copies files and sets their permissions in one step.
+# -m 0755: sets the file mode to rwxr-xr-x. The owner can read, write, and execute, while everyone else can read and execute. This makes the binary runnable by all users.
+# /tmp/eksctl: the source file, which was probably just downloaded and extracted there.
+# /usr/local/bin: the destination directory. Since it's a directory, the file keeps its name and ends up at /usr/local/bin/eksctl.
+# &&: runs the next command only if the previous one succeeded.
+# rm /tmp/eksctl: removes the leftover copy from /tmp.
+
 # kubectl
 curl -O https://s3.us-west-2.amazonaws.com/amazon-eks/1.35.3/2026-04-08/bin/linux/amd64/kubectl
 chmod +x ./kubectl
 cp kubectl /usr/local/bin/kubectl
+
+# kubens (from kubectx project, pure bash version)
+curl -sLo /tmp/kubens https://raw.githubusercontent.com/ahmetb/kubectx/master/kubens
+install -m 0755 /tmp/kubens /usr/local/bin/kubens && rm /tmp/kubens
+
+# -s (silent): hides the progress bar and other output. Note that it also hides error messages unless you add -S.
+# -L (location): follows redirects. This matters a lot for GitHub release links, which usually redirect to a different download server. Without -L, you'd often save a tiny redirect page instead of the real file.
+# -O (remote name): saves the file using the filename from the URL, such as eksctl_Linux_amd64.tar.gz, instead of printing it to the terminal.
+# -o filename (lowercase) lets you choose your own filename
+
+# k9s
+curl -sLO https://github.com/derailed/k9s/releases/latest/download/k9s_Linux_amd64.tar.gz
+tar -xzf k9s_Linux_amd64.tar.gz -C /tmp k9s && rm k9s_Linux_amd64.tar.gz
+install -m 0755 /tmp/k9s /usr/local/bin/k9s && rm /tmp/k9s
 
 
 # AWS CLI configure for ec2-user
